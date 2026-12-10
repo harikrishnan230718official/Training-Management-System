@@ -32,3 +32,8 @@ training programs.
 - Backend: Python Flask
 - Database: MySQL
 - Version Control: Git and GitHub
+## Frontend Registration (US-01)
+- **Component:** `frontend/src/components/StudentRegistration.jsx`
+- **API Service:** `frontend/src/services/studentService.js`
+- **Endpoint Used:** `POST http://localhost:5000/api/students/register`
+- **Features:** Mandatory field validation, email format check, password length check, and success/error feedback.

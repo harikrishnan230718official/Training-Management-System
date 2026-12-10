@@ -646,3 +646,6 @@ a structured and secure registration process.
 The project also demonstrates the collaborative software
 development lifecycle using GitHub feature branches,
 logical commits, Pull Requests and peer code reviews.
+
+
+.

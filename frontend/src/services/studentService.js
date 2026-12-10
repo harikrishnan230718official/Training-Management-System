@@ -1,47 +1,77 @@
-const express = require('express');
-const router = express.Router();
+import React, { useState } from "react";
+import { registerStudent } from "../services/studentService";
 
-// POST /api/registerStudent
-router.post('/registerStudent', async (req, res) => {
-  try {
-    const { fullname, email, phone, gender, course, address } = req.body;
+function StudentRegistration() {
+  const [student, setStudent] = useState({
+    name: "",
+    email: "",
+    password: "",
+    phone: "",
+  });
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    // 1. Basic validation
-    if (!fullname || !email || !phone) {
-      return res.status(400).json({
-        success: false,
-        message: 'Full name, email, and phone number are required.',
-      });
+  const handleChange = (e) => {
+    setStudent({
+      ...student,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const validateForm = () => {
+    if (!student.name || !student.email || !student.password || !student.phone) {
+      return "All fields are required.";
+    }
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(student.email)) {
+      return "Please enter a valid email address.";
+    }
+    if (student.password.length < 6) {
+      return "Password must be at least 6 characters long.";
+    }
+    return "";
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+
+    const validationError = validateForm();
+    if (validationError) {
+      setError(validationError);
+      return;
     }
 
-    // 2. Create student object (replace this section with your database save logic)
-    const newStudent = {
-      id: Date.now(),
-      fullname,
-      email,
-      phone,
-      gender,
-      course,
-      address,
-      registeredAt: new Date().toISOString(),
-    };
+    setLoading(true);
+    try {
+      const result = await registerStudent(student);
+      setSuccess(result.message || "Student registered successfully!");
+      setStudent({ name: "", email: "", password: "", phone: "" });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    // Example for MongoDB/Mongoose:
-    // const savedStudent = await Student.create(newStudent);
+  return (
+    <div>
+      <h2>Student Registration</h2>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {success && <p style={{ color: "green" }}>{success}</p>}
+      <form onSubmit={handleSubmit}>
+        <input name="name" placeholder="Student Name" value={student.name} onChange={handleChange} />
+        <input name="email" type="email" placeholder="Email" value={student.email} onChange={handleChange} />
+        <input name="password" type="password" placeholder="Password" value={student.password} onChange={handleChange} />
+        <input name="phone" placeholder="Phone Number" value={student.phone} onChange={handleChange} />
+        <button type="submit" disabled={loading}>
+          {loading ? "Registering..." : "Register"}
+        </button>
+      </form>
+    </div>
+  );
+}
 
-    // 3. Send success response
-    return res.status(201).json({
-      success: true,
-      message: 'Student registered successfully!',
-      data: newStudent,
-    });
-  } catch (error) {
-    console.error('Error registering student:', error);
-    return res.status(500).json({
-      success: false,
-      message: 'Server error while registering student.',
-    });
-  }
-});
-
-module.exports = router;
+export default StudentRegistration;
